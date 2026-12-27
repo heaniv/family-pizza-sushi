@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="uk">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex,nofollow" />
+    <meta name="referrer" content="no-referrer" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'"
+    />
+    <title>Коло & Рис — демо меню | Arctic Studio</title>
+    <link rel="stylesheet" href="menu.css" />
+    <script src="menu.js" defer></script>
+  </head>
+  <body>
+    <header>
+      <strong>Коло & Рис</strong
+      ><a href="#cart">Кошик · <span id="count">0</span></a>
+    </header>
+    <main>
+      <section class="hero">
+        <div>
+          <b>Демо для портфоліо Arctic Studio</b>
+          <h1>Піца та роли</h1>
+          <p>
+            Складіть пробний кошик. Це вигадане меню. Замовлення, оплата й
+            доставка недоступні.
+          </p>
+          <a href="#menu">Переглянути меню ↓</a>
+        </div>
+        <div class="plate" aria-hidden="true"><i></i><i></i><i></i></div>
+      </section>
+      <div class="layout">
+        <section id="menu">
+          <h2>Меню</h2>
+          <article>
+            <div>
+              <h3>Маргарита</h3>
+              Томати, моцарела, базилік
+            </div>
+            <button>180 ₴ ＋</button>
+          </article>
+          <article>
+            <div>
+              <h3>Пепероні</h3>
+              Салямі, моцарела, томатний соус
+            </div>
+            <button>220 ₴ ＋</button>
+          </article>
+          <article>
+            <div>
+              <h3>Макі з авокадо</h3>
+              Рис, норі, авокадо
+            </div>
+            <button>110 ₴ ＋</button>
+          </article>
+          <article>
+            <div>
+              <h3>Рол із лососем</h3>
+              Рис, лосось, огірок, вершковий сир
+            </div>
+            <button>240 ₴ ＋</button>
+          </article>
+        </section>
+        <section id="cart">
+          <h2>Пробний кошик</h2>
+          <p id="items" aria-live="polite">Оберіть страву з меню.</p>
+          <button id="clear" disabled>Очистити</button
+          ><noscript>Для роботи кошика потрібен JavaScript.</noscript>
+        </section>
+      </div>
+    </main>
+    <footer>
+      <details>
+        <summary>Конфіденційність демо</summary>
+        <p>
+          Це навчальний проєкт Arctic Studio, Україна. Вибір страв зберігається
+          лише в пам’яті сторінки до очищення кошика або перезавантаження. Дані
+          кошика не надсилаються на сервер. Форми доставки та зв’язку з
+          рестораном відсутні.
+        </p>
+        <p>
+          Під час відкриття сторінки хостинг Vercel отримує IP-адресу, час,
+          запитану адресу сторінки й технічні відомості браузера для доставки та
+          захисту сайту. Обробка може відбуватися за межами України. Строк
+          зберігання технічних журналів залежить від налаштувань хостингу.
+        </p>
+        <p>
+          Запити щодо доступу, виправлення, видалення або заперечення проти
+          обробки можна надіслати на arcticstudio38@gmail.com. Лист і вашу
+          адресу отримує власник проєкту через Gmail для відповіді. Ви можете
+          звернутися до Уповноваженого Верховної Ради України з прав людини або
+          до суду.
+        </p>
+      </details>
+    </footer>
+  </body>
+</html>

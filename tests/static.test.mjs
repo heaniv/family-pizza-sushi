@@ -6,14 +6,9 @@ import path from "node:path";
 const output = path.resolve("dist");
 const html = fs.readFileSync(path.join(output, "index.html"), "utf8");
 
-test("local page assets and font files exist in the build output", () => {
-  for (const match of html.matchAll(/(?:href|src)="(\/[^"]*)"/g)) {
+test("local page assets exist in the build output", () => {
+  for (const match of html.matchAll(/(?:href|src)="([^#][^"]*)"/g)) {
     assert.ok(fs.existsSync(path.join(output, match[1])), match[1]);
-  }
-
-  const fonts = fs.readFileSync(path.join(output, "styles/fonts.css"), "utf8");
-  for (const match of fonts.matchAll(/url\(\.\.\/assets\/([^)]+)\)/g)) {
-    assert.ok(fs.existsSync(path.join(output, "assets", match[1])), match[1]);
   }
 });
 
@@ -31,13 +26,26 @@ test("anchor targets and outbound links are valid", () => {
   }
 });
 
-test("restaurant schema and page language match the cafe details", () => {
-  assert.match(html, /<html lang="uk">/);
-  const schema = JSON.parse(
-    html.match(/<script type="application\/ld\+json">(.*?)<\/script>/s)[1],
+test("portfolio cannot accept personal details or orders", async () => {
+  assert.match(html, /Демо для портфоліо/);
+  assert.doesNotMatch(
+    html,
+    /<form|<input|tel:|telegram.org|application\/ld\+json/i,
   );
-  assert.equal(schema.telephone, "+380997206560");
-  assert.equal(schema.openingHours, "Mo-Su 11:00-22:00");
-  assert.equal(schema.address.addressLocality, "Богородчани");
-  assert.equal((html.match(/<h1>/g) || []).length, 1);
+  assert.deepEqual(fs.readdirSync(output).sort(), [
+    "index.html",
+    "menu.css",
+    "menu.js",
+  ]);
+  for (const file of ["../api/orders.js", "../api/telegram/webhook.js"]) {
+    const { default: endpoint } = await import(file);
+    assert.equal(
+      (
+        await endpoint.fetch(
+          new Request("https://example.org/", { method: "POST" }),
+        )
+      ).status,
+      410,
+    );
+  }
 });
