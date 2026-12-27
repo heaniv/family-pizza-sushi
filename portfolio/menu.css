@@ -504,12 +504,15 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
   .hero { grid-template-columns: 44% 56%; }
   .feature .turn { bottom: 6%; left: 4%; }
   .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }
-  .menu-head { position: sticky; top: 0; z-index: 2; background: var(--cream); padding-block: .6rem; }
-  #menu :is(.photo, .purchase, .turn) { scroll-margin-block-start: 100px; }
+  .menu-head { padding-block: .6rem; }
   h3 { font-size: 1.65rem; }
   .credit { font-size: .71rem; }
   nav { gap: 1.6rem; font-size: .92rem; }
   .basket { font-size: .87rem; }
+}
+@media (min-width: 761px) and (max-width: 1100px) and (min-height: 581px) {
+  .menu-head { position: sticky; top: 0; z-index: 2; background: var(--cream); }
+  #menu button { scroll-margin-block-start: 100px; }
 }
 @media (min-width: 761px) and (max-width: 920px) {
   .wrap { width: 93%; }
@@ -560,7 +563,7 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
   .feature .hint { display: none; }
   .check { height: 20px; background-size: 20px 20px; }
   .menu-head { flex-wrap: wrap; row-gap: .85rem; }
-  #menu :is(.photo, .purchase, .turn, .inspect, .add, .turn button) { scroll-margin-block-start: 154px; }
+
   .filters { order: 3; width: 100%; }
   .filters button { width: 33.333%; font-size: .92rem; gap: .35rem; }
   .dishes { gap: 2rem 1rem; }
@@ -583,9 +586,7 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
   .dishes { grid-template-columns: minmax(0, 1fr); gap: 2.6rem; }
   .add { padding-inline: 1.25rem; min-width: 8.4rem; }
 }
-@media (max-height: 580px) {
-  .menu-head { position: static; }
-}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after, dialog::backdrop { animation: none !important; transition: none !important; }
 }
