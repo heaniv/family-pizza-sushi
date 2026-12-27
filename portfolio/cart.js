@@ -91,14 +91,12 @@ function change(item, quantity) {
 export function resetFeedback(button) {
   clearTimeout(feedback.get(button));
   button.classList.remove("done");
-  button.querySelector("span").textContent = "Додати";
 }
 
 export function add(dish, button) {
   const item = cart.get(dish.id) || createItem(dish);
   change(item, item.quantity + 1);
   clearTimeout(feedback.get(button));
-  button.querySelector("span").textContent = "Додано";
   button.classList.add("done");
   feedback.set(
     button,

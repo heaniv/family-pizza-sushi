@@ -438,7 +438,22 @@ article p, #ingredients {
 }
 .add:hover, .add:focus-visible { background: #b32911; }
 .add.done { background: var(--green); }
-.add.done svg { display: none; }
+.add { position: relative; }
+.add-label, .add-check {
+  transition: opacity .32s ease, transform .38s cubic-bezier(.22, 1, .36, 1);
+}
+.add-label { display: inline-flex; align-items: center; gap: .35rem; }
+.add .add-check {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: 1.35rem;
+  height: 1.35rem;
+  opacity: 0;
+  transform: translateY(4px) scale(.7);
+}
+.add.done .add-label { opacity: 0; transform: translateY(-4px) scale(.92); }
+.add.done .add-check { opacity: 1; transform: translateY(0) scale(1); }
 
 /* Detail */
 dialog {
@@ -601,7 +616,7 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
   .add { padding-inline: 1.25rem; min-width: 8.4rem; }
 }
 
-/* A rising wave is clipped by each control, behind its label. */
+/* Keep the rising fill on large navigation calls to action. */
 nav a {
   justify-content: center;
   padding-inline: clamp(.75rem, 1.45vw, 1.5rem);
@@ -614,24 +629,14 @@ nav a[aria-current] { padding-left: 1.4em; }
 .button, .add {
   box-shadow: inset 0 2px 1px #ffffff38, inset 0 -2px 1px #4c10042e, 0 5px 13px #53200519;
 }
-:is(nav a, .button, button, #empty a, dialog a) {
+:is(.intro .primary, #empty a) {
+  position: relative;
   isolation: isolate;
   overflow: hidden;
-  --water: #ffcd89;
-  --surface: #ffe2ae;
-}
-:where(nav a, .button, button, #empty a, dialog a):not(.inspect, .close) {
-  position: relative;
-}
-:is(.primary, .add, #cart button, #empty a, [aria-pressed=true]) {
   --water: #244e41;
   --surface: #386451;
 }
-.basket, .add.done {
-  --water: #b83117;
-  --surface: #d03218;
-}
-:is(nav a, .button, button, #empty a, dialog a)::after {
+:is(.intro .primary, #empty a)::after {
   content: "";
   position: absolute;
   pointer-events: none;
@@ -645,7 +650,7 @@ nav a[aria-current] { padding-left: 1.4em; }
   transition: transform .48s ease-in;
 }
 @media (hover: hover) {
-  :is(nav a, .button, button:enabled, #empty a, dialog a):hover::after {
+  :is(.intro .primary, #empty a):hover::after {
     transform: translate(35px, 0);
     transition: transform 1.12s cubic-bezier(.27,.53,.42,1);
   }
