@@ -161,7 +161,7 @@ header {
 }
 .brand > svg { width: 1.43em; color: var(--red); transition: transform var(--layout); }
 .brand:hover > svg { transform: rotate(-24deg); }
-nav { display: flex; gap: clamp(1.6rem, 3.2vw, 3.8rem); }
+nav { display: flex; gap: clamp(.35rem, 1vw, 1.15rem); }
 nav a {
   position: relative;
   display: flex;
@@ -174,7 +174,7 @@ nav a:hover, nav a[aria-current], summary:hover, #preview-toggle:hover { color: 
 nav a[aria-current]::before {
   content: "";
   position: absolute;
-  left: -.85em;
+  left: .65em;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -310,7 +310,6 @@ canvas:active { cursor: grabbing; }
   border-color: var(--ink);
   color: var(--cream);
 }
-.feature .turn { position: absolute; left: 7%; bottom: 11%; }
 .check {
   height: 28px;
   background: conic-gradient(var(--red) 25%, transparent 0 50%, var(--red) 0 75%, transparent 0) center / 28px 28px;
@@ -364,14 +363,12 @@ canvas:active { cursor: grabbing; }
   padding: 1rem 0 1.3rem;
 }
 #preview .frame { margin: auto; max-width: min(100%, 560px); }
-#preview:not(.interactive)::after, .feature:not(.interactive)::after {
+#preview:not(.interactive)::after {
   content: "";
   display: block;
   height: 46px;
 }
-@media (min-width: 761px), (scripting: none) {
-  .feature:not(.interactive)::after { display: none; }
-}
+
 .dishes {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
@@ -402,7 +399,27 @@ article { display: flex; flex-direction: column; min-width: 0; }
   border: 0;
 }
 .enhanced .photo, .enhanced h3 { cursor: pointer; }
-.photo:hover img, .photo:focus-within img { transform: scale(1.05); }
+.photo canvas {
+  pointer-events: none;
+  transition: transform var(--entrance) var(--ease);
+}
+.photo:has(canvas) img { opacity: 0; }
+.photo:is(:hover, :focus-within) :is(img, canvas) { transform: scale(1.05); }
+.menu-tools { display: flex; align-items: center; justify-content: flex-end; gap: .92rem; }
+@media (min-width: 761px) {
+  .menu-tools { min-width: 10.25rem; }
+}
+#spin {
+  width: 44px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+}
+#spin:not(.paused) svg:last-child, #spin.paused svg:first-child { display: none; }
+@media (max-width: 410px) {
+  .menu-tools { gap: .5rem; }
+  #preview-toggle { gap: .28rem; font-size: .85rem; }
+  #preview-toggle .icon { display: none; }
+}
 article p, #ingredients {
   color: var(--muted);
   font-size: .96rem;
@@ -502,12 +519,11 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
 @media (max-width: 1100px) {
   .wrap { width: 91%; }
   .hero { grid-template-columns: 44% 56%; }
-  .feature .turn { bottom: 6%; left: 4%; }
   .dishes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 1.5rem; }
   .menu-head { padding-block: .6rem; }
   h3 { font-size: 1.65rem; }
   .credit { font-size: .71rem; }
-  nav { gap: 1.6rem; font-size: .92rem; }
+  nav { gap: .25rem; font-size: .92rem; }
   .basket { font-size: .87rem; }
 }
 @media (min-width: 761px) and (max-width: 1100px) and (min-height: 581px) {
@@ -516,7 +532,6 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
 }
 @media (min-width: 761px) and (max-width: 920px) {
   .wrap { width: 93%; }
-  .feature .turn { bottom: 0; left: 1%; gap: .25rem; }
   .turn button { width: 44px; height: 44px; }
   .basket { padding-inline: .85rem; gap: .4rem; }
   .hint { font-size: 1.04rem; right: 1%; }
@@ -559,7 +574,6 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
   .switch { display: flex; animation: reveal var(--layout) var(--ease); padding: 3px; }
   .switch::before { inset: 3px auto 3px 3px; width: calc((100% - 6px) / 2); }
   .switch button { font-size: .9rem; width: 6rem; }
-  .feature .turn { position: static; }
   .feature .hint { display: none; }
   .check { height: 20px; background-size: 20px 20px; }
   .menu-head { flex-wrap: wrap; row-gap: .85rem; }
@@ -587,6 +601,69 @@ details[open] p { animation: reveal var(--layout) var(--ease); overflow-wrap: an
   .add { padding-inline: 1.25rem; min-width: 8.4rem; }
 }
 
+/* A rising wave is clipped by each control, behind its label. */
+nav a {
+  justify-content: center;
+  padding-inline: clamp(.75rem, 1.45vw, 1.5rem);
+  border-radius: 40px;
+  background: linear-gradient(#fffdf7, #f8eddb);
+  box-shadow: inset 0 1px 0 white, 0 2px 6px #51300a11, 0 0 0 1px #e9dcc7;
+}
+nav a[aria-current] { padding-left: 1.4em; }
+#count { box-shadow: 0 0 12px #ec502562; }
+.button, .add {
+  box-shadow: inset 0 2px 1px #ffffff38, inset 0 -2px 1px #4c10042e, 0 5px 13px #53200519;
+}
+:is(nav a, .button, button, #empty a, dialog a) {
+  isolation: isolate;
+  overflow: hidden;
+  --water: #ffcd89;
+  --surface: #ffe2ae;
+}
+:where(nav a, .button, button, #empty a, dialog a):not(.inspect, .close) {
+  position: relative;
+}
+:is(.primary, .add, #cart button, #empty a, [aria-pressed=true]) {
+  --water: #244e41;
+  --surface: #386451;
+}
+.basket, .add.done {
+  --water: #b83117;
+  --surface: #d03218;
+}
+:is(nav a, .button, button, #empty a, dialog a)::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -16px -60px 0;
+  background:
+    radial-gradient(ellipse 52% 100% at 50% 100%, var(--water) 97%, transparent 100%) 0 4px / 52px 10px repeat-x,
+    radial-gradient(ellipse 54% 100% at 50% 100%, var(--surface) 97%, transparent 100%) 19px 0 / 56px 14px repeat-x,
+    linear-gradient(var(--water), var(--water)) 0 13px / 100% 100% no-repeat;
+  transform: translate(-20px, 102%);
+  transition: transform .48s ease-in;
+}
+@media (hover: hover) {
+  :is(nav a, .button, button:enabled, #empty a, dialog a):hover::after {
+    transform: translate(35px, 0);
+    transition: transform 1.12s cubic-bezier(.27,.53,.42,1);
+  }
+  :is(.button, nav a, button:enabled):hover:not(:active) { translate: 0 -2px; }
+  .turn button:hover, .close:hover, .inspect:hover, #nav-toggle:hover {
+    color: var(--ink);
+    background: var(--cream);
+    border-color: #bc9e70;
+  }
+  nav a:hover, #preview-toggle:hover, dialog a:hover, .filters button[aria-pressed=false]:hover,
+  .switch button[aria-pressed=false]:hover { color: var(--ink); }
+}
+:is(.button, button, nav a) { transition-property: background, color, transform, translate; }
+@media (max-width: 920px) {
+  nav a { padding-inline: .63rem; font-size: .86rem; }
+}
 @media (prefers-reduced-motion: reduce) {
+  #spin, .photo canvas { display: none; }
+  .photo:has(canvas) img { opacity: 1; }
   *, *::before, *::after, dialog::backdrop { animation: none !important; transition: none !important; }
 }

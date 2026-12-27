@@ -90,13 +90,17 @@ export function createStudio(canvas) {
   const renderer = new WebGLRenderer({ canvas, alpha: true, antialias: true });
   const scene = new Scene();
   const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 50);
-  const key = new DirectionalLight(0xfff6e8, 1.79);
-  key.position.set(-4, 8, 3);
-  const rim = new DirectionalLight(0xfff7f0, 1.12);
-  rim.position.set(1, 4, -5);
-  scene.add(new HemisphereLight(0xfffaff, 0xffe6dc, 1.21), key, rim);
+  const key = new DirectionalLight(0xffefda, 2.45);
+  key.position.set(-6, 8, 4);
+  const rim = new DirectionalLight(0xe4efff, 1.6);
+  rim.position.set(4, 3, -6);
+  const fill = new DirectionalLight(0xffe3c5, 0.47);
+  fill.position.set(5, 1, 4);
+  scene.add(new HemisphereLight(0xfffaff, 0xffe6dc, 0.93), key, rim, fill);
 
-  async function compose(view) {
+  // Render into one shared WebGL buffer, then copy only the current dish's pixels.
+  async function compose(view, target = canvas) {
+    const output = target === canvas ? null : target.getContext("2d");
     const both = view === "hero";
     const sushi = ["rolls", "maki", "salmon"].includes(view);
     const names = both ? ["margherita", "rolls"] : [sushi ? "rolls" : view];
@@ -127,25 +131,30 @@ export function createStudio(canvas) {
     }
     const elev = both ? 0.81 : sushi ? 0.68 : view === "box" ? 0.53 : 0.86;
     const span = both ? 7.05 : sushi ? 5.8 : 5.66;
-    const pose = { angle: 0, tilt: 0, zoom: 1 };
+    const pose = { angle: 0, tilt: 0, zoom: 1, scroll: 0 };
+    const slice = parts[0].getObjectByName("Slice");
 
     function draw() {
       if (!subjects[0].parent) {
         scene.remove(...scene.children.filter((child) => child.isGroup));
         scene.add(...subjects);
       }
-      for (const subject of subjects) subject.rotation.y = pose.angle;
+      const travel = pose.scroll;
+      subjects[0].rotation.y = pose.angle + travel * (sushi ? -0.88 : 1.15);
+      if (slice) slice.rotation.z = -0.16 * travel;
       if (both) {
         const tray = subjects[1];
-        const turn = Math.abs(Math.sin(0.32 + pose.angle));
+        tray.rotation.y = pose.angle - 0.72 * travel;
+        const turn = Math.abs(Math.sin(0.32 + tray.rotation.y));
         tray.scale.setScalar(1 - 0.18 * Math.max(0, turn - 0.32));
         tray.position.z = 2.49 - 0.35 * Math.max(0, turn - 0.32);
       }
       const center = both ? -0.04 : sushi ? 0.31 : 0.16;
-      const pitch = elev + pose.tilt;
+      const pitch = elev + pose.tilt - 0.12 * travel;
       camera.position.set(0, center + 12 * Math.sin(pitch), 12 * Math.cos(pitch));
       camera.lookAt(0, center, 0);
-      const aspect = canvas.width / canvas.height;
+      const { width, height } = target;
+      const aspect = width / height;
       camera.right = span / 2;
       camera.left = -camera.right;
       camera.top = camera.right / aspect;
@@ -153,13 +162,29 @@ export function createStudio(canvas) {
       // Leave space for the back edge of the plate as the view approaches overhead.
       camera.zoom = both ? pose.zoom - Math.max(0, pose.tilt) * 0.52 : pose.zoom;
       camera.updateProjectionMatrix();
+      renderer.setViewport(0, 0, width, height);
+      renderer.setScissor(0, 0, width, height);
+      renderer.setScissorTest(true);
       renderer.render(scene, camera);
+      if (output) {
+        output.globalCompositeOperation = "copy";
+        output.drawImage(canvas, 0, canvas.height - height, width, height, 0, 0, width, height);
+      }
     }
     function resize(width, height, dpr) {
-      renderer.setPixelRatio(dpr);
-      renderer.setSize(width, height, false);
+      const w = Math.round(width * dpr);
+      const h = Math.round(height * dpr);
+      if (!output) {
+        renderer.setSize(w, h, false);
+        return;
+      }
+      if (w > canvas.width || h > canvas.height) {
+        renderer.setSize(Math.max(w, canvas.width), Math.max(h, canvas.height), false);
+      }
+      target.width = w;
+      target.height = h;
     }
-    return { subjects, pose, draw, resize, slice: parts[0].getObjectByName("Slice") };
+    return { subjects, pose, draw, resize, slice };
   }
   return { compose };
 }

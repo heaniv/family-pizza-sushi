@@ -2,7 +2,19 @@ import { motion, reduced } from "./motion.js";
 
 const canvas = document.createElement("canvas");
 canvas.setAttribute("aria-hidden", "true");
+const buffer = document.createElement("canvas");
 let studio;
+async function getStudio() {
+  if (!studio) {
+    if (!buffer.getContext("webgl2", { alpha: true, antialias: true })) {
+      unavailable = true;
+      throw new Error("WebGL unavailable");
+    }
+    const { createStudio } = await import("./studio.js");
+    studio ??= createStudio(buffer);
+  }
+  return studio;
+}
 let active;
 let pending;
 let introPlayed = false;
@@ -44,7 +56,7 @@ function setup(viewer, scene) {
     }
   }
 
-  for (const button of controls.children) {
+  for (const button of controls?.children ?? []) {
     button.addEventListener("click", () => rotate(Number(button.dataset.turn)), options);
   }
   canvas.addEventListener(
@@ -79,8 +91,35 @@ function setup(viewer, scene) {
 
   frame.append(canvas);
   resize();
+  if (viewer.classList.contains("feature")) {
+    canvas.tabIndex = 0;
+    canvas.removeAttribute("aria-hidden");
+    canvas.setAttribute(
+      "aria-label",
+      "Обертання страви стрілками вліво та вправо. Home — скинути поворот.",
+    );
+    canvas.addEventListener(
+      "keydown",
+      (event) => {
+        const turns = { ArrowLeft: -1, ArrowRight: 1, Home: 0 };
+        if (!Object.hasOwn(turns, event.key)) return;
+        event.preventDefault();
+        rotate(turns[event.key]);
+      },
+      options,
+    );
+    const hero = viewer.closest(".hero");
+    function followScroll() {
+      const bounds = hero.getBoundingClientRect();
+      pose.scroll = reduced.matches ? 0 : Math.min(1, Math.max(0, -bounds.top / bounds.height));
+      draw();
+    }
+    window.addEventListener("scroll", followScroll, { passive: true, ...options });
+    reduced.addEventListener("change", followScroll, options);
+    followScroll();
+  }
   viewer.classList.add("interactive");
-  controls.hidden = false;
+  if (controls) controls.hidden = false;
   const observer = new ResizeObserver(resize);
   observer.observe(frame);
   if (!reduced.matches && window.gsap) {
@@ -114,7 +153,10 @@ function setup(viewer, scene) {
     sequence?.kill();
     observer.disconnect();
     events.abort();
-    controls.hidden = true;
+    if (controls) controls.hidden = true;
+    canvas.removeAttribute("tabindex");
+    canvas.removeAttribute("aria-label");
+    canvas.setAttribute("aria-hidden", "true");
     viewer.classList.remove("interactive");
     canvas.remove();
   };
@@ -129,6 +171,7 @@ function select() {
 }
 
 export async function refreshViewer() {
+  scheduleCards();
   const viewer = select();
   const view = viewer?.dataset.view;
   if (active?.viewer === viewer && active?.view === view && !pending) return;
@@ -139,15 +182,8 @@ export async function refreshViewer() {
   const request = {};
   pending = request;
   try {
-    if (!studio) {
-      if (!canvas.getContext("webgl2", { alpha: true, antialias: true })) {
-        unavailable = true;
-        return;
-      }
-      const { createStudio } = await import("./studio.js");
-      studio ??= createStudio(canvas);
-    }
-    const scene = await studio.compose(view);
+    const engine = await getStudio();
+    const scene = await engine.compose(view, canvas);
     if (request !== pending || viewer !== select()) return;
     active = { viewer, view, dispose: setup(viewer, scene) };
   } catch {
@@ -158,12 +194,12 @@ export async function refreshViewer() {
   }
 }
 
-canvas.addEventListener("webglcontextlost", (event) => {
+buffer.addEventListener("webglcontextlost", (event) => {
   event.preventDefault();
   unavailable = true;
   refreshViewer();
 });
-canvas.addEventListener("webglcontextrestored", () => {
+buffer.addEventListener("webglcontextrestored", () => {
   unavailable = false;
   requestAnimationFrame(refreshViewer);
 });
@@ -182,4 +218,120 @@ if (window.IntersectionObserver && window.ResizeObserver) {
       for (const viewer of scenes) observer.observe(viewer);
     }),
   );
+}
+
+const spin = document.querySelector("#spin");
+const cards = new Map();
+let paused = false;
+let frameId;
+let lastFrame = 0;
+
+function canRotate() {
+  return (
+    !paused &&
+    !reduced.matches &&
+    !unavailable &&
+    !document.hidden &&
+    !document.querySelector("dialog[open]")
+  );
+}
+
+function scheduleCards() {
+  if (unavailable || reduced.matches) {
+    for (const card of cards.values()) card.canvas.remove();
+  }
+  spin.hidden =
+    unavailable || reduced.matches || !Array.from(cards.values()).some((card) => card.scene);
+  if (!canRotate() || !Array.from(cards.values()).some((card) => card.visible && card.scene)) {
+    cancelAnimationFrame(frameId);
+    frameId = null;
+    lastFrame = 0;
+    return;
+  }
+  frameId ??= requestAnimationFrame(rotateCards);
+}
+
+function rotateCards(time) {
+  frameId = null;
+  if (!canRotate()) {
+    scheduleCards();
+    return;
+  }
+  // Limit GPU work, and never catch up the time a dish spent offscreen.
+  const elapsed = time - lastFrame;
+  if (elapsed >= 32) {
+    const delta = lastFrame ? Math.min(elapsed, 80) / 1000 : 0;
+    lastFrame = time;
+    for (const [photo, card] of cards) {
+      if (!card.visible || !card.scene) continue;
+      card.scene.pose.angle += (delta * Math.PI) / 20;
+      card.scene.draw();
+      if (!card.canvas.isConnected) photo.prepend(card.canvas);
+    }
+  }
+  frameId = requestAnimationFrame(rotateCards);
+}
+
+function sizeCard(photo) {
+  const { scene } = cards.get(photo);
+  if (!scene || !photo.clientWidth) return;
+  const width = Math.min(photo.clientWidth, photo.clientHeight * 1.25);
+  const ratio = Math.min(512 / width, Math.max(1.2, devicePixelRatio));
+  scene.resize(width, width * 0.8, ratio);
+  if (paused && !unavailable) scene.draw();
+}
+
+async function loadCard(photo) {
+  const card = cards.get(photo);
+  if (card.scene || card.loading || !canRotate()) return;
+  card.loading = true;
+  try {
+    const engine = await getStudio();
+    card.scene = await engine.compose(photo.closest("article").dataset.dish, card.canvas);
+    sizeCard(photo);
+  } catch {
+    card.canvas.remove();
+  } finally {
+    card.loading = false;
+    scheduleCards();
+  }
+}
+
+function resumeCards() {
+  for (const [photo, card] of cards) {
+    if (card.visible) loadCard(photo);
+  }
+  scheduleCards();
+}
+
+spin.addEventListener("click", () => {
+  paused = !paused;
+  const label = paused ? "Відновити обертання страв" : "Призупинити обертання страв";
+  spin.setAttribute("aria-label", label);
+  spin.title = label;
+  spin.classList.toggle("paused", paused);
+  resumeCards();
+});
+if (window.IntersectionObserver && window.ResizeObserver) {
+  const sizes = new ResizeObserver((entries) => {
+    for (const entry of entries) sizeCard(entry.target);
+  });
+  const visibility = new IntersectionObserver((entries) => {
+    for (const { target, isIntersecting } of entries) {
+      cards.get(target).visible = isIntersecting;
+      if (isIntersecting) loadCard(target);
+    }
+    scheduleCards();
+  });
+  for (const photo of document.querySelectorAll(".photo")) {
+    const surface = document.createElement("canvas");
+    surface.setAttribute("aria-hidden", "true");
+    cards.set(photo, { canvas: surface, visible: false });
+    sizes.observe(photo);
+    visibility.observe(photo);
+  }
+  document.querySelector("dialog").addEventListener("close", resumeCards);
+  document.addEventListener("visibilitychange", resumeCards);
+  reduced.addEventListener("change", resumeCards);
+  buffer.addEventListener("webglcontextrestored", resumeCards);
 }

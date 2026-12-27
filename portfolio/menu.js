@@ -1,5 +1,5 @@
 import { add, resetFeedback } from "./cart.js";
-import { animate, motion, revealHeading } from "./motion.js";
+import { animate, motion, revealHeading, smoothLinks } from "./motion.js";
 import { refreshViewer } from "./viewer.js";
 
 const mobile = matchMedia("(max-width: 760px)");
@@ -101,7 +101,7 @@ choose(document.querySelector(".filters"), (button) => {
     card.hidden = filter !== "all" && card.dataset.category !== filter;
     if (!card.hidden) {
       animate(
-        card.querySelector("img"),
+        card.querySelector("canvas, img"),
         [
           { opacity: 0.15, transform: "translateY(5px) scale(.97)" },
           { opacity: 1, transform: "none" },
@@ -163,4 +163,7 @@ dialog.addEventListener("close", () => {
 });
 
 document.body.classList.add("enhanced");
-if (window.gsap) revealHeading();
+if (window.gsap) {
+  revealHeading();
+  smoothLinks();
+}

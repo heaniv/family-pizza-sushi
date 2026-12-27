@@ -136,17 +136,6 @@
               <path d="M92 6C97 64 37 67 42 39c4-22 52 16-30 34m14-18L9 74l24 5" />
             </svg>
           </div>
-          <div class="turn" role="group" aria-label="Обертання моделі" hidden>
-            <button data-turn="-1" aria-label="Повернути ліворуч" title="Повернути ліворуч">
-              <svg class="icon" aria-hidden="true"><use href="#i-left" /></svg>
-            </button>
-            <button data-turn="1" aria-label="Повернути праворуч" title="Повернути праворуч">
-              <svg class="icon" aria-hidden="true"><use href="#i-right" /></svg>
-            </button>
-            <button data-turn="0" aria-label="Скинути поворот" title="Скинути поворот">
-              <svg class="icon" aria-hidden="true"><use href="#i-reset" /></svg>
-            </button>
-          </div>
         </div>
       </section>
       <div class="check" aria-hidden="true"></div>
@@ -162,9 +151,24 @@
               <svg class="icon" aria-hidden="true"><use href="#i-sushi" /></svg>Роли
             </button>
           </div>
-          <button id="preview-toggle" aria-expanded="false" aria-controls="preview" data-js>
-            <svg class="icon" aria-hidden="true"><use href="#i-cube" /></svg><span>3D-огляд</span>
-          </button>
+          <div class="menu-tools">
+            <button
+              id="spin"
+              aria-label="Призупинити обертання страв"
+              title="Призупинити обертання страв"
+              hidden
+            >
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M8 5v14M16 5v14" stroke-width="3" />
+              </svg>
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m6 4 13 8-13 8Z" fill="currentColor" />
+              </svg>
+            </button>
+            <button id="preview-toggle" aria-expanded="false" aria-controls="preview" data-js>
+              <svg class="icon" aria-hidden="true"><use href="#i-cube" /></svg><span>3D-огляд</span>
+            </button>
+          </div>
         </div>
         <div id="preview" class="viewer" data-view="hero" hidden>
           <div class="frame"><img width="1440" height="1152" alt="Піца та роли" /></div>
